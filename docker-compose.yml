@@ -1,0 +1,55 @@
+version: '3.8'
+
+services:
+  # Serviço de Aplicação PHP (inclui PHP 8.3 e o Flight framework)
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: php_flight_app
+    volumes:
+      - ./app:/var/www/html
+    # O PHP-FPM roda na porta 9000
+    networks:
+      - app-network
+
+  # Servidor Web (Nginx)
+  web:
+    image: nginx:latest
+    container_name: nginx_server
+    ports:
+      - "8080:80" # Mapeia a porta 8080 da sua máquina para a porta 80 do contêiner
+    volumes:
+      - ./app:/var/www/html
+      - ./nginx-conf/default.conf:/etc/nginx/conf.d/default.conf
+    depends_on:
+      - app
+    networks:
+      - app-network
+
+  # Serviço de Banco de Dados MySQL
+  db:
+    image: mysql:8.0 # Versão estável do MySQL 8
+    container_name: mysql_db
+    restart: always
+    environment:
+      # Variáveis de ambiente para o MySQL
+      MYSQL_ROOT_PASSWORD: root_password_segura
+      MYSQL_DATABASE: flight_db
+      MYSQL_USER: user_app
+      MYSQL_PASSWORD: password_app
+    volumes:
+      - db-data:/var/lib/mysql # Persistência de dados
+      # Script de inicialização do banco (opcional)
+      # - ./mysql/init.sql:/docker-entrypoint-initdb.d/init.sql 
+    networks:
+      - app-network
+
+# Volumes para persistência de dados do MySQL
+volumes:
+  db-data:
+
+# Redes
+networks:
+  app-network:
+    driver: bridge

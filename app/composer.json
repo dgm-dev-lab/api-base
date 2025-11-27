@@ -1,0 +1,5 @@
+{
+    "require": {
+        "flightphp/core": "^2.1"
+    }
+}
